@@ -1,0 +1,67 @@
+
+name: Terraform Controlled Deployment
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply_changes:
+        description: "Autorizar la aplicación de cambios en el entorno de desarrollo"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: terraform-development
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Plan and Controlled Apply
+    runs-on: ubuntu-latest
+
+    environment:
+      name: terraform-dev
+
+    env:
+      TF_IN_AUTOMATION: true
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: lunara-iac-desarrollo
+          workload_identity_provider: projects/548871935790/locations/global/workloadIdentityPools/github-lunara-infra/providers/github-lunara-infra
+          service_account: lunara-terraform-ci@lunara-iac-desarrollo.iam.gserviceaccount.com
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: 1.14.3
+
+      - name: Initialize Terraform
+        working-directory: environments/dev
+        run: terraform init -input=false
+
+      - name: Validate Terraform configuration
+        working-directory: environments/dev
+        run: terraform validate
+
+      - name: Generate Terraform Plan
+        working-directory: environments/dev
+        run: terraform plan -input=false -no-color -out=tfplan
+
+      - name: Review Terraform Plan
+        working-directory: environments/dev
+        run: terraform show -no-color tfplan
+
+      - name: Apply approved Terraform Plan
+        if: ${{ inputs.apply_changes }}
+        working-directory: environments/dev
+        run: terraform apply -input=false -auto-approve tfplan
