@@ -39,3 +39,5 @@ application_default_credentials.json
 # Archivos temporales y del sistema operativo
 .DS_Store
 Thumbs.db
+# Credenciales temporales generadas por GitHub Actions
+gha-creds-*.json
