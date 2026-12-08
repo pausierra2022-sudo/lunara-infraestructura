@@ -64,6 +64,27 @@ resource "google_storage_bucket" "lunara_csv" {
   force_destroy = false
 }
 
+# Bucket independiente para almacenar el estado remoto de Terraform.
+resource "google_storage_bucket" "terraform_state" {
+  name          = "lunara-terraform-state-548871935790"
+  project       = var.project_id
+  location      = var.region
+  storage_class = "STANDARD"
+
+  uniform_bucket_level_access = true
+  public_access_prevention    = "enforced"
+
+  versioning {
+    enabled = true
+  }
+
+  lifecycle {
+    prevent_destroy = true
+  }
+
+  force_destroy = false
+}
+
 
 # Permiso para cargar archivos CSV en Cloud Storage
 resource "google_storage_bucket_iam_member" "csv_creator" {
