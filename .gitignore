@@ -1,0 +1,33 @@
+
+# Directorios de Terraform
+.terraform/
+
+# Estados y respaldos
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+
+# Planes y archivos de ejecución
+*.tfplan
+crash.log
+crash.*.log
+
+# Variables privadas
+*.tfvars
+*.tfvars.json
+!terraform.tfvars.example
+
+# Credenciales y secretos
+*.pem
+*.key
+*.p12
+*.pfx
+*.json
+!.terraform.lock.hcl
+.env
+.env.*
+!.env.example
+
+# Archivos de credenciales de Google Cloud
+*service-account*.json
+*credentials*.json
